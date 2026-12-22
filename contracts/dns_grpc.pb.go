@@ -19,7 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DNSService_List_FullMethodName = "/dns.v1.DNSService/List"
+	DNSService_List_FullMethodName   = "/dns.v1.DNSService/List"
+	DNSService_Add_FullMethodName    = "/dns.v1.DNSService/Add"
+	DNSService_Delete_FullMethodName = "/dns.v1.DNSService/Delete"
 )
 
 // DNSServiceClient is the client API for DNSService service.
@@ -27,6 +29,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DNSServiceClient interface {
 	List(ctx context.Context, in *ListRequest, opts ...grpc.CallOption) (*ListResponse, error)
+	Add(ctx context.Context, in *ModifyDNSServerRequest, opts ...grpc.CallOption) (*ModifyDNSServerResponse, error)
+	Delete(ctx context.Context, in *ModifyDNSServerRequest, opts ...grpc.CallOption) (*ModifyDNSServerResponse, error)
 }
 
 type dNSServiceClient struct {
@@ -47,11 +51,33 @@ func (c *dNSServiceClient) List(ctx context.Context, in *ListRequest, opts ...gr
 	return out, nil
 }
 
+func (c *dNSServiceClient) Add(ctx context.Context, in *ModifyDNSServerRequest, opts ...grpc.CallOption) (*ModifyDNSServerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ModifyDNSServerResponse)
+	err := c.cc.Invoke(ctx, DNSService_Add_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dNSServiceClient) Delete(ctx context.Context, in *ModifyDNSServerRequest, opts ...grpc.CallOption) (*ModifyDNSServerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ModifyDNSServerResponse)
+	err := c.cc.Invoke(ctx, DNSService_Delete_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DNSServiceServer is the server API for DNSService service.
 // All implementations must embed UnimplementedDNSServiceServer
 // for forward compatibility.
 type DNSServiceServer interface {
 	List(context.Context, *ListRequest) (*ListResponse, error)
+	Add(context.Context, *ModifyDNSServerRequest) (*ModifyDNSServerResponse, error)
+	Delete(context.Context, *ModifyDNSServerRequest) (*ModifyDNSServerResponse, error)
 	mustEmbedUnimplementedDNSServiceServer()
 }
 
@@ -64,6 +90,12 @@ type UnimplementedDNSServiceServer struct{}
 
 func (UnimplementedDNSServiceServer) List(context.Context, *ListRequest) (*ListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method List not implemented")
+}
+func (UnimplementedDNSServiceServer) Add(context.Context, *ModifyDNSServerRequest) (*ModifyDNSServerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Add not implemented")
+}
+func (UnimplementedDNSServiceServer) Delete(context.Context, *ModifyDNSServerRequest) (*ModifyDNSServerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
 }
 func (UnimplementedDNSServiceServer) mustEmbedUnimplementedDNSServiceServer() {}
 func (UnimplementedDNSServiceServer) testEmbeddedByValue()                    {}
@@ -104,6 +136,42 @@ func _DNSService_List_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DNSService_Add_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ModifyDNSServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DNSServiceServer).Add(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DNSService_Add_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DNSServiceServer).Add(ctx, req.(*ModifyDNSServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DNSService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ModifyDNSServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DNSServiceServer).Delete(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DNSService_Delete_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DNSServiceServer).Delete(ctx, req.(*ModifyDNSServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DNSService_ServiceDesc is the grpc.ServiceDesc for DNSService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +182,14 @@ var DNSService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "List",
 			Handler:    _DNSService_List_Handler,
+		},
+		{
+			MethodName: "Add",
+			Handler:    _DNSService_Add_Handler,
+		},
+		{
+			MethodName: "Delete",
+			Handler:    _DNSService_Delete_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

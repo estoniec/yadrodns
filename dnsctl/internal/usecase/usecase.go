@@ -1,9 +1,13 @@
 package usecase
 
+type DNSServerAdapter interface {
+	ListAdapter
+	ModifyAdapter
+}
 type Usecase struct {
-	dns ListAdapter
+	dns DNSServerAdapter
 }
 
-func New(dns ListAdapter) *Usecase {
+func New(dns DNSServerAdapter) *Usecase {
 	return &Usecase{dns: dns}
 }
