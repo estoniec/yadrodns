@@ -38,10 +38,9 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      - name: Build dnsctl and dnsd
+      - name: Build dnsctl
         run: |
           go build -o "$RUNNER_TEMP/dnsctl" ./dnsctl/cmd
-          go build -o "$RUNNER_TEMP/dnsd" ./dnsd/cmd
 
       - name: Verify generated protobuf code
         run: |
