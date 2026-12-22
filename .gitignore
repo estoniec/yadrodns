@@ -1,4 +1,2 @@
 dnsctl/internal/config/*.yaml
 dnsd/internal/config/*.yaml
-go.mod
-go.sum
